@@ -1,4 +1,5 @@
-import 'dart:io';
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -7,14 +8,14 @@ void main() {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key}); // ✅ fixed constructor
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Wardrobe App',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple), // ✅ fixed
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
       home: const WardrobeScreen(),
     );
@@ -30,14 +31,19 @@ class WardrobeScreen extends StatefulWidget {
 
 class _WardrobeScreenState extends State<WardrobeScreen> {
   final ImagePicker picker = ImagePicker();
-  XFile? image;
+
+  XFile? imageFile;
+  Uint8List? imageBytes;
 
   Future<void> pickImage() async {
     final picked = await picker.pickImage(source: ImageSource.gallery);
 
     if (picked != null) {
+      final bytes = await picked.readAsBytes();
+
       setState(() {
-        image = picked;
+        imageFile = picked;
+        imageBytes = bytes;
       });
     }
   }
@@ -50,9 +56,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       ),
       body: Center(
-        child: image == null
+        child: imageBytes == null
             ? const Text("No clothes yet 👕")
-            : Image.file(File(image!.path)),
+            : Image.memory(imageBytes!),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: pickImage,
